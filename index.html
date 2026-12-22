@@ -38,7 +38,7 @@ const categories=['الكل',...new Set([])];
 async function start(){items=await (await fetch('menu.json')).json();const cats=['الكل',...new Set(items.map(x=>x.category))];const nav=document.getElementById('filters');
 cats.forEach(c=>{let b=document.createElement('button');b.textContent=c;b.className=c===selected?'active':'';b.onclick=()=>{selected=c;render()};nav.appendChild(b)});
 document.getElementById('q').addEventListener('input',render);render();
-const p=document.getElementById('pages');for(let i=1;i<=9;i++){let a=document.createElement('a');a.href='assets/page-'+i+'.jpg';a.target='_blank';a.innerHTML='<img src="assets/page-'+i+'.jpg" loading="lazy"><b>صفحة '+i+'</b>';p.appendChild(a)}}
+const p=document.getElementById('pages');for(let i=1;i<=9;i++){let a=document.createElement('a');a.href='page-'+i+'.jpg';a.target='_blank';a.innerHTML='<img src="assets/page-'+i+'.jpg" loading="lazy"><b>صفحة '+i+'</b>';p.appendChild(a)}}
 function render(){let q=document.getElementById('q').value.trim();let data=items.filter(x=>(selected==='الكل'||x.category===selected)&&(`${x.name} ${x.desc} ${x.category}`).includes(q));let root=document.getElementById('menu');root.innerHTML='';
 let groups=[...new Set(data.map(x=>x.category))];groups.forEach(c=>{let s=document.createElement('section');s.innerHTML='<h2>'+c+'</h2><div class="grid"></div>';let g=s.querySelector('.grid');data.filter(x=>x.category===c).forEach(x=>{let d=document.createElement('article');d.className='item';d.innerHTML='<h3>'+x.name+'</h3>'+(x.desc?'<p class="desc">'+x.desc+'</p>':'')+'<span class="price">'+x.price+' جنيه</span><span class="page-ref">صفحة '+x.page+'</span>';g.appendChild(d)});root.appendChild(s)});
 if(!data.length)root.innerHTML='<p>مفيش نتائج مطابقة للبحث.</p>';
