@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#681b2b"><title>حضرموت | مندي ومشوي - دمنهور</title>
+<style>
+:root{--wine:#681b2b;--yellow:#f1c64b;--paper:#fff8ec;--ink:#35121a}
+*{box-sizing:border-box}body{margin:0;background:#f7eee5;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:var(--wine);color:white;text-align:center;padding:25px 14px 20px;border-bottom:7px solid var(--yellow)}
+h1{font-size:clamp(34px,8vw,52px);margin:0;color:var(--yellow)}header p{margin:3px 0 0;font-weight:bold}
+.wrap{max-width:980px;margin:auto;padding:16px}
+.topline{text-align:center;color:var(--wine);font-weight:bold;margin:12px 0}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.actions a{background:var(--wine);color:#fff;text-decoration:none;border:2px solid var(--yellow);padding:10px 16px;border-radius:10px;font-weight:bold}
+.search{width:100%;padding:14px;border:2px solid var(--wine);border-radius:12px;font-size:16px;background:white}
+.filters{display:flex;gap:8px;overflow:auto;padding:13px 0}
+.filters button{white-space:nowrap;border:1px solid var(--wine);background:white;color:var(--wine);padding:9px 13px;border-radius:22px;font-weight:bold}
+.filters button.active{background:var(--wine);color:var(--yellow)}
+h2{color:var(--wine);border-bottom:3px solid var(--yellow);padding-bottom:6px;margin:25px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{background:var(--paper);border:1px solid #dfc9ad;border-right:5px solid var(--wine);border-radius:10px;padding:12px}
+.item h3{margin:0 0 4px;font-size:17px}.desc{font-size:13px;color:#6d5550;margin:4px 0}
+.price{display:inline-block;background:white;color:var(--wine);border:1px solid #d9c6a9;border-radius:6px;padding:3px 12px;font-weight:900;margin-top:7px}
+.page-ref{font-size:11px;color:#8b7770;margin-right:8px}
+.pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.pages a{display:block;background:white;padding:7px;border:1px solid #e1c9ac;border-radius:8px;color:var(--wine);text-align:center;text-decoration:none}
+.pages img{width:100%;height:180px;object-fit:contain;background:#eee}
+footer{text-align:center;padding:25px;color:#765d58;font-size:13px}
+</style></head><body>
+<header><h1>حضرموت</h1><p>للمندي والمشويات • فرع دمنهور</p></header>
+<main class="wrap"><div class="topline">أهلاً بيكم في حضرموت — اللحوم 100% بلدي</div>
+<div class="actions"><a href="tel:01027578718">اتصل بنا</a><a href="https://wa.me/201027578718" target="_blank" rel="noopener">اطلب واتساب</a></div>
+<input id="q" class="search" placeholder="ابحث عن صنف..." autocomplete="off">
+<nav id="filters" class="filters"></nav><div id="menu"></div>
+<h2>صفحات المنيو الأصلية</h2><p>للمراجعة البصرية والتفاصيل الإضافية، تقدر تفتح صفحات المنيو الأصلي.</p><div class="pages" id="pages"></div>
+</main><footer>حضرموت • فرع دمنهور - الكورنيش - بجوار مسجد الصحابة<br>01027578718 · 01132633787 · 01210910888</footer>
+<script>
+let items=[],selected='الكل';
+const categories=['الكل',...new Set([])];
+async function start(){items=await (await fetch('menu.json')).json();const cats=['الكل',...new Set(items.map(x=>x.category))];const nav=document.getElementById('filters');
+cats.forEach(c=>{let b=document.createElement('button');b.textContent=c;b.className=c===selected?'active':'';b.onclick=()=>{selected=c;render()};nav.appendChild(b)});
+document.getElementById('q').addEventListener('input',render);render();
+const p=document.getElementById('pages');for(let i=1;i<=9;i++){let a=document.createElement('a');a.href='assets/page-'+i+'.jpg';a.target='_blank';a.innerHTML='<img src="assets/page-'+i+'.jpg" loading="lazy"><b>صفحة '+i+'</b>';p.appendChild(a)}}
+function render(){let q=document.getElementById('q').value.trim();let data=items.filter(x=>(selected==='الكل'||x.category===selected)&&(`${x.name} ${x.desc} ${x.category}`).includes(q));let root=document.getElementById('menu');root.innerHTML='';
+let groups=[...new Set(data.map(x=>x.category))];groups.forEach(c=>{let s=document.createElement('section');s.innerHTML='<h2>'+c+'</h2><div class="grid"></div>';let g=s.querySelector('.grid');data.filter(x=>x.category===c).forEach(x=>{let d=document.createElement('article');d.className='item';d.innerHTML='<h3>'+x.name+'</h3>'+(x.desc?'<p class="desc">'+x.desc+'</p>':'')+'<span class="price">'+x.price+' جنيه</span><span class="page-ref">صفحة '+x.page+'</span>';g.appendChild(d)});root.appendChild(s)});
+if(!data.length)root.innerHTML='<p>مفيش نتائج مطابقة للبحث.</p>';
+document.querySelectorAll('.filters button').forEach(b=>b.classList.toggle('active',b.textContent===selected))}
+start();
+</script></body></html>
